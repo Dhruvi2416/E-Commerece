@@ -20,17 +20,11 @@ import { useDispatch } from "react-redux";
 import {
   getAuth,
   signInWithPopup,
+  signOut,
   GoogleAuthProvider,
-  UserCredential,
 } from "firebase/auth";
 import { app } from "../firebase.config";
 const Header = () => {
-  // clicked index for rturning black to pink text color of selected category
-  const [clickedIndex, setClickedIndex] = useState<number | null>(null);
-  const handleClick = (index: number) => {
-    setClickedIndex(index);
-  };
-
   const isLoggedIn = useSelector(
     (state: RootState) => state.product.userLoggedIn
   );
@@ -42,40 +36,46 @@ const Header = () => {
   const dispatch = useDispatch();
   const addProduct = useSelector((state: RootState) => state.product.cartList);
 
-  const [isUser, setIsUser] = useState<null | UserCredential>(null);
+  const categoryChoosen = useSelector(
+    (state: RootState) => state.product.categoryChoosen
+  );
   const provider = new GoogleAuthProvider();
   // initialize Authentication service to the following app
   const firebaseAuth = getAuth(app);
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-// login function comes from firebase
+  // login function comes from firebase
   const login = async () => {
     setIsDropdownOpen(false);
     try {
-      if (isUser === null) {
-        const response = await signInWithPopup(
-          firebaseAuth,
-          provider.setCustomParameters({
-            prompt: "select_account",
-          })
-        );
-// whatever comes in response of google authentication will be set to isUser and tell reux tha tuser is logged in
-// and collect email and photo url of user
-        setIsUser(response);
-        dispatch(handleUserLoggedIn(true));
-        dispatch(collectUserEmail(response.user.email!));
-        dispatch(collectUserPhotoURL(response.user.photoURL!));
-      }
+      const response = await signInWithPopup(
+        firebaseAuth,
+        provider.setCustomParameters({
+          prompt: "select_account",
+        })
+      );
+      dispatch(handleUserLoggedIn(true));
+      dispatch(collectUserEmail(response.user.email || ""));
+      dispatch(collectUserPhotoURL(response.user.photoURL || ""));
     } catch (error) {
-      // Handle the unknown error case
-      // Display a generic error message or perform any other action
+      toast.error("Google sign-in failed or was cancelled.", {
+        position: toast.POSITION.TOP_CENTER,
+        autoClose: 2000,
+      });
     }
   };
 
-// logout
-  const logout = () => {
+  // logout
+  const logout = async () => {
     setIsDropdownOpen(false);
+    try {
+      await signOut(firebaseAuth);
+    } catch (error) {
+      // Proceed with clearing client state
+    }
     dispatch(handleUserLoggedIn(false));
+    dispatch(collectUserEmail(""));
+    dispatch(collectUserPhotoURL(""));
     navigate("/home");
   };
 
@@ -190,8 +190,11 @@ const Header = () => {
             {/* here if user is not loggedIn then display a avatar img else display user's profile */}
             <motion.img
               whileTap={{ scale: 0.6 }}
-              className="w-10 min-w-[40px] h-10 min-h-[40px] cursor-pointer rounded-full"
-              src={isLoggedIn ? photoURL : "/assets/avatar.png"}
+              className="w-10 min-w-[40px] h-10 min-h-[40px] cursor-pointer rounded-full object-cover"
+              src={isLoggedIn && photoURL ? photoURL : "/assets/avatar.png"}
+              onError={(e) => {
+                e.currentTarget.src = "/assets/avatar.png";
+              }}
               alt="user"
             />
           </div>
@@ -286,24 +289,40 @@ const Header = () => {
           )}
         </div>
       </div>
-{/* this will iclude in header only if current path is / or  /home */}
-      {routeName == "/home" || routeName == "/" ? (
+      {(routeName === "/home" || routeName === "/") && (
         <a href="#categorySelected">
-          <div className="w-full flex flex-col mt-12 sm:mt-20 2xl:mt-36  bg-white">
-            <div className="fixed z-30  w-full overflow-auto scrollbar-thin scrollbar-w-0 scrollbar-thumb-white scrollbar-track-white bg-white flex py-4 justify-start xl:justify-center items-center -mt-10 md:-mt-14 lg:-mt-18 2xl:-mt-24 ">
-              {categories.map((item, index) => (
+          <div className="w-full flex flex-col mt-12 sm:mt-20 2xl:mt-36 bg-white">
+            <div className="fixed z-30 w-full overflow-auto scrollbar-thin scrollbar-w-0 scrollbar-thumb-white scrollbar-track-white bg-white flex py-4 justify-start xl:justify-center items-center -mt-10 md:-mt-14 lg:-mt-18 2xl:-mt-24">
+              <div>
+                <button
+                  onClick={() => {
+                    dispatch(favouriteCategory(""));
+                  }}
+                >
+                  <p
+                    className={`w-20 hover:text-pink-700 ${
+                      !categoryChoosen ? "text-pink-700 font-bold" : "text-black"
+                    }`}
+                  >
+                    All
+                  </p>
+                </button>
+              </div>
+              {categories.map((item) => (
                 <div key={item.id}>
-                  <button onClick={() => dispatch(favouriteCategory(item.alt))}>
+                  <button
+                    onClick={() => {
+                      dispatch(favouriteCategory(item.alt));
+                    }}
+                  >
                     <p
                       className={`w-32 hover:text-pink-700 ${
-                        clickedIndex === index
+                        categoryChoosen === item.alt
                           ? "text-pink-700 font-bold"
                           : "text-black"
                       }`}
-                      onClick={() => handleClick(index)}
                     >
-                      {" "}
-                      {item.alt}{" "}
+                      {item.alt}
                     </p>
                   </button>
                 </div>
@@ -311,7 +330,7 @@ const Header = () => {
             </div>
           </div>
         </a>
-      ) : null}
+      )}
     </header>
   );
 };

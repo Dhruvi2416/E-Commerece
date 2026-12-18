@@ -6,6 +6,10 @@ import {
   addedToCart,
   removedFromCart,
 } from "../../redux-toolkit/product/productSlice";
+import {
+  handleProductImageError,
+  resolveProductImage,
+} from "../../utils/imageUtils";
 
 interface Data {
   category: string;
@@ -35,7 +39,13 @@ const ListOfProducts = ({ displayProducts }: ListOfProductsProps) => {
           key={cartList.id}
           className=" flex flex-col sm:flex-row mb-4 border-2 p-2 gap-4 justify-center sm:justify-start items-center"
         >
-          <img src={cartList.imageUrl} className="h-40 w-40" />
+          <img
+            src={resolveProductImage(cartList.imageUrl, cartList.category, cartList.id)}
+            onError={handleProductImageError(cartList.category, cartList.id)}
+            loading="lazy"
+            alt={cartList.title}
+            className="h-40 w-40 object-cover rounded"
+          />
           <div className="lg:w-96 ">
             {/* product nane */}
             <p className="font-semibold text-xl flex justify-center sm:justify-start ">

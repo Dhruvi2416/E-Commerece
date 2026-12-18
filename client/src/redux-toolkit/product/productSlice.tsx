@@ -37,6 +37,7 @@ interface Data {
   price: number;
   qty: number;
   title: string;
+  description?: string;
   email: string;
 }
 
@@ -58,8 +59,7 @@ const initialState: ProductState = {
     category: "Electronics",
 
     id: "1685687942938",
-    imageUrl:
-      "https://firebasestorage.googleapis.com/v0/b/e-commerce-42687.appspot.com/o/Images%2F1685687942223-electronics1.png?alt=media&token=5aabed8a-14a6-4220-8f3a-520588c6efe7",
+    imageUrl: "/assets/electronics1.png",
     price: 340,
     qty: 10,
     title: "Mi Vivo Protable Black Charger",

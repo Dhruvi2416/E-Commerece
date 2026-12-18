@@ -2,9 +2,12 @@ import { TbTruckDelivery, TbBrandCashapp } from "react-icons/tb";
 import { AiOutlinePayCircle } from "react-icons/ai";
 import { categories } from "../../data/data";
 import Products from "./DisplayAllProducts";
-import React, { useState, useEffect } from "react";
+import React from "react";
+import { useDispatch } from "react-redux";
+import { favouriteCategory } from "../../redux-toolkit/product/productSlice";
 
 const HomeContainer = () => {
+  const dispatch = useDispatch();
   return (
     // info regarding e-commerce project
     <div className="w-full flex flex-col mt-10 sm:mt-12 2xl:mt-52 bg-white">
@@ -60,19 +63,21 @@ const HomeContainer = () => {
         <div className="hidden md:grid  md:grid-cols-3 items-center bg-gradient-to-r from-orange-200 via-pink-300 to-orange-300 rounded-lg">
           {categories.map((category) => {
             return (
-              <div
-                className="flex flex-col items-center mt-11 "
+              <a
+                href="#categorySelected"
+                onClick={() => dispatch(favouriteCategory(category.alt))}
+                className="flex flex-col items-center mt-11 cursor-pointer hover:scale-105 transition-transform"
                 key={category.id}
               >
                 <img
-                  className="w-56 md:w-40   shadow-lg shadow-black rounded-lg"
-                  src={category.src}
+                  className="w-56 md:w-40 shadow-lg shadow-black rounded-lg"
+                  src={`/${category.src}`}
                   alt={category.alt}
                 />
                 <p className="text-black text-lg font-semibold mt-2">
                   {category.alt}
                 </p>
-              </div>
+              </a>
             );
           })}
         </div>

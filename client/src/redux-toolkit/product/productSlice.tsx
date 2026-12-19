@@ -1,13 +1,11 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { User } from "firebase/auth";
 import type { PayloadAction } from "@reduxjs/toolkit";
-import { Action } from "@remix-run/router";
 
 export interface ProductState {
   categoryChoosen: string;
 
   viewProduct: Data;
-  cartList: Data[] | [];
+  cartList: Data[];
   userInfo: UserData;
   userEmail: string;
 
@@ -21,21 +19,14 @@ interface UserData {
   mobile: string;
   address: string;
 }
-interface MyOrders {
-  category: string;
-  id: string;
-  imageUrl: string;
-  price: number;
-  qty: number;
-  title: string;
-  email: string;
-}
 interface Data {
   category: string;
   id: string;
+  docId?: string;
   imageUrl: string;
   price: number;
   qty: number;
+  stock?: number;
   title: string;
   description?: string;
   email: string;
@@ -105,17 +96,20 @@ export const productSlice = createSlice({
       state.viewProduct = action.payload;
     },
     addedToCart: (state, action: PayloadAction<Data>) => {
-      //find method return the whole object that met the conditions or else returns undefined
       const existingItem = state.cartList.find(
         (item) => item.id === action.payload.id
       );
 
       if (existingItem) {
-        // Item already exists in the cart, increase the quantity
-        existingItem.qty += 1;
+        const maxStock = existingItem.stock ?? action.payload.stock;
+        if (maxStock === undefined || existingItem.qty < maxStock) {
+          existingItem.qty += 1;
+        }
       } else {
-        // Item does not exist in the cart, add it to the cartList
-        state.cartList = [...state.cartList, action.payload];
+        const maxStock = action.payload.stock;
+        if (maxStock === undefined || maxStock > 0) {
+          state.cartList = [...state.cartList, action.payload];
+        }
       }
     },
     emptyCartList: (state) => {

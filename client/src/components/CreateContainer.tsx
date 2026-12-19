@@ -148,185 +148,228 @@ const CreateContainer = () => {
   };
 
   return (
-    <div className="h-full flex flex-col justify-center items-center w-full xl:mt-32">
+    <div className="max-w-2xl mx-auto w-full px-4 sm:px-6">
+      <div className="mb-6 text-center">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+          Add New Product
+        </h1>
+        <p className="text-sm text-slate-500 mt-1">
+          Publish an item directly to your Shopsify catalog
+        </p>
+      </div>
+
       {alert && (
-        <p
-          className={`font-semibold text-xl mt-4 text-center ${
-            isSuccessAlert ? "text-green-700" : "text-red-700"
+        <div
+          className={`mb-4 px-4 py-3 rounded-xl text-sm font-semibold text-center border ${
+            isSuccessAlert
+              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+              : "bg-red-50 text-red-700 border-red-200"
           }`}
         >
           {alert}
-        </p>
+        </div>
       )}
 
-      <div className="p-4 border rounded-lg border-gray-500 w-[90%] md:w-[50%] bg-primary shadow-md">
-        <div className="flex border-b border-gray-500 gap-2 text-lg py-1">
-          <MdOutlineTitle className="text-2xl mb-0 text-textColor" />
-          <input
+      <div className="p-6 sm:p-8 rounded-3xl border border-slate-100 bg-white shadow-md space-y-5">
+        {/* Product Name */}
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            Product Name
+          </label>
+          <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-slate-200 focus-within:border-pink-500 focus-within:ring-2 focus-within:ring-pink-100 transition">
+            <MdOutlineTitle className="text-xl text-slate-400 shrink-0" />
+            <input
+              required
+              className="w-full text-slate-800 font-medium outline-none text-sm sm:text-base bg-transparent"
+              placeholder="e.g., Floral Cotton Kurti"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+          </div>
+        </div>
+
+        {/* Category */}
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            Category
+          </label>
+          <select
             required
-            className="bg-primary w-full text-textColor font-semibold outline-none"
-            placeholder="Write product name"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            value={category}
+            className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white text-slate-800 text-sm sm:text-base font-medium outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100"
+            onChange={(e) => setCategory(e.target.value)}
+          >
+            <option value="" hidden>
+              Select Category
+            </option>
+            {categories &&
+              categories.map((item) => (
+                <option value={item.alt} key={item.id}>
+                  {item.alt}
+                </option>
+              ))}
+          </select>
+        </div>
+
+        {/* Description */}
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            Description (Optional)
+          </label>
+          <textarea
+            rows={2}
+            className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white text-slate-800 outline-none text-sm focus:border-pink-500 focus:ring-2 focus:ring-pink-100"
+            placeholder="Material, size, highlights..."
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
           />
         </div>
 
-        <select
-          required
-          value={category}
-          className="py-2 px-2 border-2 hover:border-black rounded-lg mt-4 bg-white w-full text-textColor"
-          onChange={(e) => setCategory(e.target.value)}
-        >
-          <option value="" hidden>
-            Select Category
-          </option>
-          {categories &&
-            categories.map((item) => (
-              <option
-                value={item.alt}
-                key={item.id}
-                className="text-headingColor text-lg p-2"
-              >
-                {item.alt}
-              </option>
-            ))}
-        </select>
-
-        <textarea
-          rows={2}
-          className="w-full mt-4 p-2 border border-gray-400 rounded-lg bg-white text-textColor outline-none text-sm"
-          placeholder="Optional product description (material, size, highlights...)"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-
-        {/* Toggle between free file upload and free Google Drive / URL */}
-        <div className="flex gap-2 mt-4">
-          <button
-            type="button"
-            onClick={() => setImageMode("file")}
-            className={`flex-1 py-1.5 px-3 rounded-lg text-sm font-semibold border transition ${
-              imageMode === "file"
-                ? "bg-pink-700 text-white border-pink-700"
-                : "bg-white text-textColor border-gray-300"
-            }`}
-          >
-            Upload Image File
-          </button>
-          <button
-            type="button"
-            onClick={() => setImageMode("url")}
-            className={`flex-1 py-1.5 px-3 rounded-lg text-sm font-semibold border transition flex items-center justify-center gap-1 ${
-              imageMode === "url"
-                ? "bg-pink-700 text-white border-pink-700"
-                : "bg-white text-textColor border-gray-300"
-            }`}
-          >
-            <MdLink className="text-lg" /> Google Drive / Image URL
-          </button>
-        </div>
-
-        {imageMode === "url" && (
-          <div className="mt-3">
-            <input
-              type="url"
-              value={imageLinkInput}
-              onChange={(e) => handleUrlChange(e.target.value)}
-              placeholder="Paste Google Drive share link or direct image URL..."
-              className="w-full p-2 border border-gray-400 rounded-lg bg-white text-sm text-textColor outline-none"
-            />
-            <p className="text-xs text-gray-500 mt-1">
-              Tip: For Google Drive, set sharing to "Anyone with the link" — it auto-converts to an embeddable thumbnail URL.
-            </p>
+        {/* Image Source Toggle */}
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            Product Image
+          </label>
+          <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100">
+            <button
+              type="button"
+              onClick={() => setImageMode("file")}
+              className={`py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition ${
+                imageMode === "file"
+                  ? "bg-white text-pink-700 shadow-sm"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              Upload Image File
+            </button>
+            <button
+              type="button"
+              onClick={() => setImageMode("url")}
+              className={`py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 ${
+                imageMode === "url"
+                  ? "bg-white text-pink-700 shadow-sm"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <MdLink className="text-base" /> Google Drive / URL
+            </button>
           </div>
-        )}
 
-        <div
-          className="border-dotted border-2 rounded-lg border-textColor mt-4 p-8 flex flex-col justify-center items-center text-gray-500 cursor-pointer"
-          onClick={refHandle}
-        >
-          {!tempImgUrl ? (
-            !isLoading ? (
-              imageMode === "file" ? (
-                <>
-                  <MdCloudUpload className="text-2xl" />
-                  <p>Click here to Upload Image</p>
-                  <p className="text-xs text-gray-400 mt-1">
-                    Uses Cloudinary/ImgBB if configured, or auto-compresses for free Firestore storage
+          {imageMode === "url" && (
+            <div className="mt-3">
+              <input
+                type="url"
+                value={imageLinkInput}
+                onChange={(e) => handleUrlChange(e.target.value)}
+                placeholder="Paste Google Drive share link or direct image URL..."
+                className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white text-sm text-slate-800 outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100"
+              />
+              <p className="text-xs text-slate-400 mt-1.5">
+                Tip: For Google Drive, set sharing to &quot;Anyone with the link&quot; — it auto-converts to an embeddable image.
+              </p>
+            </div>
+          )}
+
+          <div
+            className="border-dashed border-2 rounded-2xl border-slate-200 hover:border-pink-300 bg-slate-50/70 mt-3 p-8 flex flex-col justify-center items-center text-slate-500 cursor-pointer transition"
+            onClick={refHandle}
+          >
+            {!tempImgUrl ? (
+              !isLoading ? (
+                imageMode === "file" ? (
+                  <>
+                    <div className="p-3 rounded-2xl bg-pink-50 text-pink-600 mb-2">
+                      <MdCloudUpload className="text-3xl" />
+                    </div>
+                    <p className="text-sm font-semibold text-slate-700">
+                      Click here to upload an image
+                    </p>
+                    <p className="text-xs text-slate-400 mt-1 text-center">
+                      Auto-compresses for free Firestore storage (or uses Cloudinary/ImgBB if configured)
+                    </p>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      ref={fileRef}
+                      hidden
+                      onChange={handleFileSelect}
+                    />
+                  </>
+                ) : (
+                  <p className="text-sm text-slate-400 text-center">
+                    Image preview will appear here once you paste a valid URL above
                   </p>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    ref={fileRef}
-                    hidden
-                    onChange={handleFileSelect}
-                  />
-                </>
+                )
               ) : (
-                <p className="text-sm text-gray-400">
-                  Image preview will appear here once you paste a valid URL above
-                </p>
+                <Loader />
               )
             ) : (
-              <Loader />
-            )
-          ) : (
-            <>
-              <img
-                className="h-[10rem] w-auto object-contain rounded"
-                src={tempImgUrl}
-                alt="Product preview"
+              <div className="relative flex flex-col items-center">
+                <img
+                  className="h-44 w-auto object-contain rounded-xl bg-white p-1 shadow-sm"
+                  src={tempImgUrl}
+                  alt="Product preview"
+                />
+                <button
+                  type="button"
+                  aria-label="Remove image"
+                  onClick={deleteImage}
+                  className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-red-600 hover:bg-red-100 text-xs font-semibold transition"
+                >
+                  <ImCross className="text-[10px]" /> Remove Image
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Price & Quantity */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+              Price (₹)
+            </label>
+            <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 focus-within:border-pink-500 focus-within:ring-2 focus-within:ring-pink-100">
+              <FaRupeeSign className="text-slate-400" />
+              <input
+                required
+                type="number"
+                min={1}
+                value={price > 0 ? price : ""}
+                placeholder="499"
+                className="w-full font-semibold text-slate-800 outline-none text-sm sm:text-base bg-transparent"
+                onChange={(e) => setPrice(parseFloat(e.target.value) || 0)}
               />
-              <button
-                type="button"
-                aria-label="Remove image"
-                onClick={deleteImage}
-                className="mt-2 p-1 text-red-600 hover:text-red-800"
-              >
-                <ImCross />
-              </button>
-            </>
-          )}
-        </div>
-
-        <div className="flex flex-col">
-          <div className="text-textColor bg-primary mt-6 flex items-center border-b border-gray-500">
-            <FaRupeeSign className="text-lg" />
-            <input
-              required
-              type="number"
-              min={1}
-              value={price > 0 ? price : ""}
-              placeholder="Enter Price"
-              className="bg-primary px-2 font-semibold mb-2 text-md outline-none w-full"
-              onChange={(e) => setPrice(parseFloat(e.target.value) || 0)}
-            />
+            </div>
           </div>
 
-          <div className="text-textColor bg-primary mt-6 flex items-center border-b border-gray-500">
-            <SiQuantcast className="text-lg" />
-            <input
-              required
-              type="number"
-              min={1}
-              value={quantity > 0 ? quantity : ""}
-              placeholder="Enter Quantity"
-              className="bg-primary px-2 font-semibold mb-2 text-md outline-none w-full"
-              onChange={(e) => setQuantity(parseFloat(e.target.value) || 0)}
-            />
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+              Stock Quantity
+            </label>
+            <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 focus-within:border-pink-500 focus-within:ring-2 focus-within:ring-pink-100">
+              <SiQuantcast className="text-slate-400" />
+              <input
+                required
+                type="number"
+                min={1}
+                value={quantity > 0 ? quantity : ""}
+                placeholder="10"
+                className="w-full font-semibold text-slate-800 outline-none text-sm sm:text-base bg-transparent"
+                onChange={(e) => setQuantity(parseFloat(e.target.value) || 0)}
+              />
+            </div>
           </div>
         </div>
 
-        <div className="mt-6 flex justify-center">
-          <button
-            type="button"
-            disabled={isLoading}
-            className="bg-blue-500 hover:bg-blue-400 disabled:opacity-50 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded"
-            onClick={saveDetails}
-          >
-            {isLoading ? "Saving..." : "Save My Changes"}
-          </button>
-        </div>
+        <button
+          type="button"
+          disabled={isLoading}
+          className="w-full py-3 rounded-xl bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-semibold text-base shadow-md shadow-pink-200 transition"
+          onClick={saveDetails}
+        >
+          {isLoading ? "Saving Product..." : "Publish Product"}
+        </button>
       </div>
     </div>
   );

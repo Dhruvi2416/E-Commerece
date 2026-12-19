@@ -1,22 +1,17 @@
-import { MdShoppingBasket, MdAdd, MdLogout } from "react-icons/md";
-import { AiFillHome } from "react-icons/ai";
+import { MdShoppingBasket } from "react-icons/md";
 import { categories } from "../data/data";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import { useState } from "react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import type { RootState } from "../redux-toolkit/store";
-import { useNavigate } from "react-router-dom";
-
-import { favouriteCategory } from "../redux-toolkit/product/productSlice";
 import {
+  favouriteCategory,
   collectUserEmail,
   handleUserLoggedIn,
   collectUserPhotoURL,
 } from "../redux-toolkit/product/productSlice";
-import { useDispatch } from "react-redux";
 import {
   getAuth,
   signInWithPopup,
@@ -24,6 +19,7 @@ import {
   GoogleAuthProvider,
 } from "firebase/auth";
 import { app } from "../firebase.config";
+
 const Header = () => {
   const isLoggedIn = useSelector(
     (state: RootState) => state.product.userLoggedIn
@@ -32,19 +28,20 @@ const Header = () => {
     (state: RootState) => state.product.userPhotoURL
   );
   const email = useSelector((state: RootState) => state.product.userEmail);
-  const navigate = useNavigate();
-  const dispatch = useDispatch();
   const addProduct = useSelector((state: RootState) => state.product.cartList);
-
   const categoryChoosen = useSelector(
     (state: RootState) => state.product.categoryChoosen
   );
-  const provider = new GoogleAuthProvider();
-  // initialize Authentication service to the following app
-  const firebaseAuth = getAuth(app);
 
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const location = useLocation();
+  const routeName = location.pathname;
+
+  const provider = new GoogleAuthProvider();
+  const firebaseAuth = getAuth(app);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  // login function comes from firebase
+
   const login = async () => {
     setIsDropdownOpen(false);
     try {
@@ -65,7 +62,6 @@ const Header = () => {
     }
   };
 
-  // logout
   const logout = async () => {
     setIsDropdownOpen(false);
     try {
@@ -79,257 +75,245 @@ const Header = () => {
     navigate("/home");
   };
 
-  // to know current path url of component which is open
-  const location = useLocation();
-  const routeName = location.pathname;
+  const isHomeRoute = routeName === "/home" || routeName === "/";
+  const isOwner = email === process.env.REACT_APP_OWNER_EMAIL;
 
-  const toggleDropdown = () => {
-    setIsDropdownOpen(!isDropdownOpen);
-  };
+  const navLinkClass = (active: boolean) =>
+    `px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
+      active
+        ? "bg-pink-50 text-pink-700"
+        : "text-slate-600 hover:text-pink-600 hover:bg-slate-50"
+    }`;
 
   return (
-    <header className="fixed z-50 w-screen p-6  bg-primary">
-      {/* desktop & tablet */}
+    <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
       <ToastContainer />
-      <div className=" flex items-center w-full h-full justify-between">
-        <img
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        {/* Brand Logo */}
+        <button
+          type="button"
           onClick={() => navigate("/")}
-          className="w-20 object-cover rounded-full"
-          src="/assets/logo.png"
-          alt=""
-        />
+          className="flex items-center gap-2.5 group focus:outline-none"
+        >
+          <img
+            className="w-10 h-10 object-cover rounded-full ring-2 ring-pink-100 group-hover:ring-pink-300 transition"
+            src="/assets/logo.png"
+            alt="Shopsify logo"
+          />
+          <div className="text-left">
+            <span className="text-xl font-extrabold tracking-tight text-slate-900">
+              Shop<span className="text-pink-600">sify</span>
+            </span>
+          </div>
+        </button>
 
-        <div className="flex items-center gap-8">
-          <ul className="flex gap-8">
+        {/* Desktop Nav */}
+        <div className="hidden sm:flex items-center gap-2 md:gap-4">
+          <nav className="flex items-center gap-1">
             <Link
               to="/home"
               onClick={() => setIsDropdownOpen(false)}
-              className="hidden flex flex-col gap-2  sm:block"
+              className={navLinkClass(isHomeRoute)}
             >
-              {routeName === "/home" ? (
-                <li className="text-base font-semibold text-pink-700 hover:text-headingColor duration-100 transition-all ease-in-out cursor-pointer">
-                  Home
-                </li>
-              ) : (
-                <li className="text-base text-textColor hover:text-headingColor duration-100 transition-all ease-in-out cursor-pointer">
-                  Home
-                </li>
-              )}
+              Home
             </Link>
-
-            {/* MdShoppingBasket is a react icon for cart */}
-            <div className="hidden sm:block relative flex">
-              <MdShoppingBasket
-                className="text-textColor text-2xl  cursor-pointer hover:text-headingColor "
-                onClick={() => navigate("/cart")}
-              />
-              <div className="absolute -top-4 -right-2 w-5 h-5 rounded-full bg-pink-600 flex items-center justify-center">
-                <p className="text-xs text-white font-semibold">
-                  {addProduct.length}
-                </p>
-              </div>
-            </div>
 
             {isLoggedIn && (
               <Link
-                onClick={() => setIsDropdownOpen(false)}
                 to="/myorders"
-                className="hidden sm:block flex flex-col gap-2"
+                onClick={() => setIsDropdownOpen(false)}
+                className={navLinkClass(routeName === "/myorders")}
               >
-                {routeName === "/myorders" ? (
-                  <li className="text-base font-semibold text-pink-700 hover:text-headingColor duration-100 transition-all ease-in-out cursor-pointer">
-                    My Orders
-                  </li>
-                ) : (
-                  <li className="lg:text-base text-textColor hover:text-headingColor duration-100 transition-all ease-in-out cursor-pointer">
-                    My Orders
-                  </li>
-                )}
+                My Orders
               </Link>
             )}
 
+            {isLoggedIn && isOwner && (
+              <Link
+                to="/createItem"
+                onClick={() => setIsDropdownOpen(false)}
+                className={navLinkClass(routeName === "/createItem")}
+              >
+                + New Item
+              </Link>
+            )}
+          </nav>
+
+          {/* Cart Button */}
+          <button
+            type="button"
+            onClick={() => navigate("/cart")}
+            aria-label="Open cart"
+            className="relative p-2 rounded-xl text-slate-700 hover:bg-pink-50 hover:text-pink-600 transition"
+          >
+            <MdShoppingBasket className="text-2xl" />
+            {addProduct.length > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 min-w-[20px] h-5 px-1 rounded-full bg-pink-600 text-white text-xs font-bold flex items-center justify-center shadow">
+                {addProduct.length}
+              </span>
+            )}
+          </button>
+
+          {/* Auth Button & Avatar */}
+          {isLoggedIn ? (
+            <div className="flex items-center gap-3 pl-2 border-l border-slate-200">
+              <motion.img
+                whileTap={{ scale: 0.9 }}
+                className="w-9 h-9 rounded-full object-cover ring-2 ring-pink-200"
+                src={photoURL || "/assets/avatar.png"}
+                onError={(e) => {
+                  e.currentTarget.src = "/assets/avatar.png";
+                }}
+                alt="User profile"
+              />
+              <button
+                type="button"
+                onClick={logout}
+                className="px-3.5 py-1.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition"
+              >
+                Logout
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={login}
+              className="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-pink-600 hover:bg-pink-700 shadow-sm transition"
+            >
+              Login
+            </button>
+          )}
+        </div>
+
+        {/* Mobile Actions */}
+        <div className="flex sm:hidden items-center gap-2">
+          <button
+            type="button"
+            onClick={() => navigate("/cart")}
+            aria-label="Open cart"
+            className="relative p-2 rounded-xl text-slate-700 hover:bg-pink-50"
+          >
+            <MdShoppingBasket className="text-2xl" />
+            {addProduct.length > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-pink-600 text-white text-[11px] font-bold flex items-center justify-center">
+                {addProduct.length}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            aria-label="Toggle menu"
+            className="p-2 rounded-xl text-slate-700 hover:bg-slate-100 text-xl font-bold"
+            onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+          >
+            {isDropdownOpen ? "✕" : "☰"}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Dropdown Menu */}
+      {isDropdownOpen && (
+        <div className="sm:hidden border-t border-slate-100 bg-white px-4 py-3 shadow-lg">
+          <ul className="flex flex-col gap-1.5">
+            <li>
+              <Link
+                to="/home"
+                onClick={() => setIsDropdownOpen(false)}
+                className={`block ${navLinkClass(isHomeRoute)}`}
+              >
+                Home
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/cart"
+                onClick={() => setIsDropdownOpen(false)}
+                className={`block ${navLinkClass(routeName === "/cart")}`}
+              >
+                Cart ({addProduct.length})
+              </Link>
+            </li>
             {isLoggedIn ? (
               <>
-                {" "}
-                {/* this will display only if user is owner */}
-                {email === process.env.REACT_APP_OWNER_EMAIL && (
+                <li>
                   <Link
-                    to="/createItem"
+                    to="/myorders"
                     onClick={() => setIsDropdownOpen(false)}
-                    className="hidden sm:block flex flex-col gap-2"
+                    className={`block ${navLinkClass(routeName === "/myorders")}`}
                   >
-                    {routeName === "/createItem" ? (
-                      <li className="text-base font-semibold text-pink-700 hover:text-headingColor duration-100 transition-all ease-in-out cursor-pointer">
-                        New Item
-                      </li>
-                    ) : (
-                      <li className="text-base text-textColor hover:text-headingColor duration-100 transition-all ease-in-out cursor-pointer">
-                        New Item
-                      </li>
-                    )}
+                    My Orders
                   </Link>
+                </li>
+                {isOwner && (
+                  <li>
+                    <Link
+                      to="/createItem"
+                      onClick={() => setIsDropdownOpen(false)}
+                      className={`block ${navLinkClass(
+                        routeName === "/createItem"
+                      )}`}
+                    >
+                      + New Item
+                    </Link>
+                  </li>
                 )}
-                <li
-                  className="hidden sm:block text-base font-semibold  hover:text-headingColor duration-100 transition-all ease-in-out cursor-pointer"
-                  onClick={logout}
-                >
-                  Logout
+                <li className="pt-2 border-t border-slate-100 mt-1">
+                  <button
+                    type="button"
+                    onClick={logout}
+                    className="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-red-600 hover:bg-red-50"
+                  >
+                    Logout
+                  </button>
                 </li>
               </>
             ) : (
-              <li
-                className="hidden sm:block text-base font-semibold  hover:text-headingColor duration-100 transition-all ease-in-out cursor-pointer"
-                onClick={login}
-              >
-                Login
+              <li className="pt-2 border-t border-slate-100 mt-1">
+                <button
+                  type="button"
+                  onClick={login}
+                  className="w-full py-2 rounded-xl text-sm font-semibold text-white bg-pink-600 hover:bg-pink-700"
+                >
+                  Login with Google
+                </button>
               </li>
             )}
           </ul>
-
-          <div className="hidden sm:block relative">
-            {/* here if user is not loggedIn then display a avatar img else display user's profile */}
-            <motion.img
-              whileTap={{ scale: 0.6 }}
-              className="w-10 min-w-[40px] h-10 min-h-[40px] cursor-pointer rounded-full object-cover"
-              src={isLoggedIn && photoURL ? photoURL : "/assets/avatar.png"}
-              onError={(e) => {
-                e.currentTarget.src = "/assets/avatar.png";
-              }}
-              alt="user"
-            />
-          </div>
-          <button
-            className="text-textColor text-2xl cursor-pointer sm:hidden"
-            onClick={toggleDropdown}
-          >
-            &#9776;
-          </button>
-          {isDropdownOpen && (
-            <div className="z-50 sm:hidden absolute top-24 px-2 right-2 mt-2 py-2 w-28  bg-white border border-gray-200 rounded-md shadow-lg">
-              <ul className="flex flex-col gap-2">
-                <li>
-                  <Link
-                    to="/home"
-                    onClick={() => setIsDropdownOpen(false)}
-                    className={`text-base ${
-                      routeName === "/home"
-                        ? "font-semibold text-pink-700 hover:text-headingColor"
-                        : "text-textColor hover:text-headingColor"
-                    } duration-100 transition-all ease-in-out cursor-pointer`}
-                  >
-                    Home
-                  </Link>
-                </li>
-                {isLoggedIn ? (
-                  <>
-                    {" "}
-                    <li>
-                      <Link
-                        to="/myorders"
-                        onClick={() => setIsDropdownOpen(false)}
-                        className={`text-base ${
-                          routeName === "/myorders"
-                            ? "font-semibold text-pink-700 hover:text-headingColor"
-                            : "text-textColor hover:text-headingColor"
-                        } duration-100 transition-all ease-in-out cursor-pointer`}
-                      >
-                        My Orders
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        to="/cart"
-                        onClick={() => setIsDropdownOpen(false)}
-                        className={`text-base ${
-                          routeName === "/cart"
-                            ? "font-semibold text-pink-700 hover:text-headingColor"
-                            : "text-textColor hover:text-headingColor"
-                        } duration-100 transition-all ease-in-out cursor-pointer`}
-                      >
-                        Cart
-                      </Link>
-                    </li>
-                    <div>
-                      {" "}
-                      {email === process.env.REACT_APP_OWNER_EMAIL && (
-                        <Link
-                          to="/createItem"
-                          className=" flex flex-col gap-2 mb-2"
-                          onClick={() => setIsDropdownOpen(false)}
-                        >
-                          {routeName === "/createItem" ? (
-                            <li className="text-base font-semibold text-pink-700 hover:text-headingColor duration-100 transition-all ease-in-out cursor-pointer">
-                              New Item
-                            </li>
-                          ) : (
-                            <li className="text-base text-textColor hover:text-headingColor duration-100 transition-all ease-in-out cursor-pointer">
-                              New Item
-                            </li>
-                          )}
-                        </Link>
-                      )}
-                      <li
-                        className=" text-base font-semibold  hover:text-headingColor duration-100 transition-all ease-in-out cursor-pointer"
-                        onClick={logout}
-                      >
-                        Logout
-                      </li>
-                    </div>
-                  </>
-                ) : (
-                  <li
-                    className="text-base font-semibold  hover:text-headingColor duration-100 transition-all ease-in-out cursor-pointer"
-                    onClick={login}
-                  >
-                    Login
-                  </li>
-                )}
-              </ul>
-            </div>
-          )}
         </div>
-      </div>
-      {(routeName === "/home" || routeName === "/") && (
-        <a href="#categorySelected">
-          <div className="w-full flex flex-col mt-12 sm:mt-20 2xl:mt-36 bg-white">
-            <div className="fixed z-30 w-full overflow-auto scrollbar-thin scrollbar-w-0 scrollbar-thumb-white scrollbar-track-white bg-white flex py-4 justify-start xl:justify-center items-center -mt-10 md:-mt-14 lg:-mt-18 2xl:-mt-24">
-              <div>
-                <button
-                  onClick={() => {
-                    dispatch(favouriteCategory(""));
-                  }}
-                >
-                  <p
-                    className={`w-20 hover:text-pink-700 ${
-                      !categoryChoosen ? "text-pink-700 font-bold" : "text-black"
-                    }`}
-                  >
-                    All
-                  </p>
-                </button>
-              </div>
-              {categories.map((item) => (
-                <div key={item.id}>
-                  <button
-                    onClick={() => {
-                      dispatch(favouriteCategory(item.alt));
-                    }}
-                  >
-                    <p
-                      className={`w-32 hover:text-pink-700 ${
-                        categoryChoosen === item.alt
-                          ? "text-pink-700 font-bold"
-                          : "text-black"
-                      }`}
-                    >
-                      {item.alt}
-                    </p>
-                  </button>
-                </div>
-              ))}
-            </div>
+      )}
+
+      {/* Category Filter Strip on Home */}
+      {isHomeRoute && (
+        <div className="border-t border-slate-100 bg-white/90">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <a
+              href="#categorySelected"
+              onClick={() => dispatch(favouriteCategory(""))}
+              className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition ${
+                !categoryChoosen
+                  ? "bg-pink-600 text-white shadow-sm"
+                  : "bg-slate-100 text-slate-700 hover:bg-pink-50 hover:text-pink-700"
+              }`}
+            >
+              All
+            </a>
+            {categories.map((item) => (
+              <a
+                key={item.id}
+                href="#categorySelected"
+                onClick={() => dispatch(favouriteCategory(item.alt))}
+                className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition ${
+                  categoryChoosen === item.alt
+                    ? "bg-pink-600 text-white shadow-sm"
+                    : "bg-slate-100 text-slate-700 hover:bg-pink-50 hover:text-pink-700"
+                }`}
+              >
+                {item.alt}
+              </a>
+            ))}
           </div>
-        </a>
+        </div>
       )}
     </header>
   );

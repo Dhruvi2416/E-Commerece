@@ -91,7 +91,11 @@ const MyOrders = () => {
       seeProduct({
         category: product.category,
         id: product.id,
-        imageUrl: resolveProductImage(product.imageUrl, product.category, product.id),
+        imageUrl: resolveProductImage(
+          product.imageUrl,
+          product.category,
+          product.id
+        ),
         price: product.price,
         qty: product.qty,
         title: product.title,
@@ -104,59 +108,125 @@ const MyOrders = () => {
 
   if (isLoading) {
     return (
-      <div className="w-full flex justify-center mt-24">
+      <div className="w-full flex justify-center py-24">
         <Loader />
       </div>
     );
   }
 
   return (
-    <div className="w-full flex justify-center mt-8 2xl:mt-44 items-center px-4">
+    <div className="max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8">
       {filteredData.length === 0 ? (
-        <div className="flex flex-col items-center">
-          <div ref={emptyContainerRef} className="h-80" />
-          <h2 className="font-bold text-2xl text-pink-700 mt-2">
+        <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-8 sm:p-12 flex flex-col items-center text-center max-w-lg mx-auto mt-6">
+          <div ref={emptyContainerRef} className="h-72" />
+          <h2 className="font-extrabold text-2xl text-slate-900 mt-2">
             No Orders Yet
           </h2>
+          <p className="text-slate-500 text-sm mt-1">
+            When you place an order, it will appear right here.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate("/home")}
+            className="mt-6 px-6 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-semibold text-sm shadow-sm transition"
+          >
+            Start Shopping
+          </button>
         </div>
       ) : (
-        <div className="grid text-black items-center rounded-lg gap-2">
-          {filteredData.map((order) =>
-            order.cartList?.map((product: Data) => (
+        <div>
+          <div className="mb-6">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+              My Orders
+            </h1>
+            <p className="text-sm text-slate-500 mt-1">
+              Track items you&apos;ve purchased
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-5">
+            {filteredData.map((order) => (
               <div
-                key={`${order.id}-${product.id}`}
-                className="flex flex-col sm:flex-row mb-4 border-2 p-2 gap-4 justify-center sm:justify-start items-center"
+                key={order.id}
+                className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden"
               >
-                <img
-                  src={resolveProductImage(product.imageUrl, product.category, product.id)}
-                  onError={handleProductImageError(product.category, product.id)}
-                  loading="lazy"
-                  alt={product.title}
-                  className="h-40 w-40 object-cover rounded"
-                />
-                <div className="lg:w-96">
-                  <p className="font-semibold text-xl flex justify-center items-center p-8 sm:p-0 sm:justify-start">
-                    {product.title}
-                  </p>
-                  <div className="flex text-textColor font-semibold gap-8 p-2 justify-center sm:justify-start">
-                    <p>Qty: {product.qty}</p>
-                    <p>Price: ₹ {" " + product.price}</p>
-                  </div>
-                  <p className="font-semibold text-gray-500 flex justify-center sm:justify-start">
-                    Total Product price: ₹{" " + product.qty * product.price}
-                  </p>
-                  <div className="mt-2 mb-4 flex justify-center sm:justify-start">
-                    <button
-                      onClick={() => view(product)}
-                      className="flex justify-center bg-pink-700 hover:bg-blue-800 rounded-lg px-1 py-2 mt-4 mb-4 w-36 text-lg text-white font-semibold"
+                <div className="px-5 py-3 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                  <span className="font-semibold text-slate-800">
+                    Order ID: <span className="text-pink-600">{order.id}</span>
+                  </span>
+                  {order.price && (
+                    <span className="font-bold text-slate-900">
+                      Order Total: ₹{order.price}
+                    </span>
+                  )}
+                </div>
+
+                <div className="divide-y divide-slate-100">
+                  {order.cartList?.map((product: Data) => (
+                    <div
+                      key={`${order.id}-${product.id}`}
+                      className="p-4 sm:p-5 flex flex-col sm:flex-row gap-4 items-center sm:items-stretch"
                     >
-                      View Product
-                    </button>
-                  </div>
+                      <img
+                        src={resolveProductImage(
+                          product.imageUrl,
+                          product.category,
+                          product.id
+                        )}
+                        onError={handleProductImageError(
+                          product.category,
+                          product.id
+                        )}
+                        loading="lazy"
+                        alt={product.title}
+                        className="h-32 w-32 object-cover rounded-xl bg-slate-50 shrink-0"
+                      />
+                      <div className="flex-1 flex flex-col justify-between text-center sm:text-left w-full">
+                        <div>
+                          <span className="inline-block px-2.5 py-0.5 rounded-full bg-pink-50 text-pink-700 text-xs font-semibold">
+                            {product.category}
+                          </span>
+                          <h3 className="font-bold text-lg text-slate-900 mt-1">
+                            {product.title}
+                          </h3>
+                          <div className="flex flex-wrap justify-center sm:justify-start gap-4 text-sm text-slate-600 mt-1.5">
+                            <span>
+                              Qty:{" "}
+                              <strong className="text-slate-900">
+                                {product.qty}
+                              </strong>
+                            </span>
+                            <span>
+                              Price:{" "}
+                              <strong className="text-slate-900">
+                                ₹{product.price}
+                              </strong>
+                            </span>
+                            <span>
+                              Item Total:{" "}
+                              <strong className="text-slate-900">
+                                ₹{product.qty * product.price}
+                              </strong>
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="mt-3 flex justify-center sm:justify-start">
+                          <button
+                            type="button"
+                            onClick={() => view(product)}
+                            className="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-sm font-semibold shadow-sm transition"
+                          >
+                            View Product
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
-            ))
-          )}
+            ))}
+          </div>
         </div>
       )}
     </div>

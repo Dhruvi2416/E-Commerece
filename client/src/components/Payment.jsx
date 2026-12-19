@@ -7,7 +7,7 @@ import {
 } from "../redux-toolkit/product/productSlice";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { shoppedItem } from "../data/FirebaseFunctions";
+import { shoppedItem, decrementProductStock } from "../data/FirebaseFunctions";
 import { useNavigate } from "react-router-dom";
 import Loader from "./Loader";
 
@@ -56,7 +56,6 @@ const Payment = () => {
       });
   }, [loggedIn, cartList.length, navigate]);
 
-  // Save completed order in Firestore
   const addList = async (order_id) => {
     try {
       if (order_id) {
@@ -142,6 +141,11 @@ const Payment = () => {
         order_id: order.id,
         handler: async function () {
           await addList(order.id);
+          try {
+            await decrementProductStock(cartList);
+          } catch (stockErr) {
+            // Keep order completion smooth even if Firestore rules restrict stock writes
+          }
           dispatch(emptyCartList());
           setAddress("");
           setName("");
@@ -167,7 +171,7 @@ const Payment = () => {
           address,
         },
         theme: {
-          color: "#f03c94",
+          color: "#db2777",
         },
       };
 
@@ -193,79 +197,106 @@ const Payment = () => {
   }
 
   return (
-    <div className="mt-20 xl:mt-40 px-4">
+    <div className="max-w-lg mx-auto w-full px-4">
       <ToastContainer />
 
-      <h1 className="text-pink-700 font-semibold text-xl mb-4 flex justify-center">
-        Payment
-      </h1>
-      <form className="max-w-md mx-auto p-8 bg-pink-700 rounded-lg text-white">
-        <div className="mb-4">
-          <label className="block mb-2 font-bold" htmlFor="name">
-            Name
-          </label>
-          <input
-            className="border text-black border-gray-300 px-3 py-2 rounded-md w-full"
-            type="text"
-            id="name"
-            value={name}
-            disabled={isProcessing}
-            placeholder="Enter Name"
-            onChange={(e) => setName(e.target.value)}
-          />
-        </div>
-
-        <div className="mb-4">
-          <label className="block mb-2 font-bold" htmlFor="mobile">
-            Mobile
-          </label>
-          <input
-            className="border text-black border-gray-300 px-3 py-2 rounded-md w-full"
-            type="text"
-            id="mobile"
-            value={mobile}
-            disabled={isProcessing}
-            placeholder="Enter phone number"
-            onChange={(e) => {
-              const inputMobile = e.target.value;
-              setMobile(inputMobile);
-              const regex = /^(\+91[-\s]?)?[0]?(91)?[789]\d{9}$/;
-              if (regex.test(inputMobile)) {
-                setError("");
-              } else {
-                setError("Only Indian numbers are allowed! Ex. +91XXXXXXXXXX");
-              }
-            }}
-          />
-        </div>
-
-        <div className="mb-4">
-          <label className="block mb-2 font-bold" htmlFor="address">
-            Address
-          </label>
-          <textarea
-            className="border text-black border-gray-300 px-3 py-2 rounded-md w-full"
-            id="address"
-            value={address}
-            disabled={isProcessing}
-            placeholder="Enter address"
-            onChange={(e) => setAddress(e.target.value)}
-          />
-        </div>
-
-        {isProcessing ? (
-          <div className="flex flex-col items-center justify-center gap-2 py-2">
-            <Loader />
-            <p className="text-sm text-center font-medium">
-              Opening payment window... please wait (do not click again)
+      <div className="bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
+        <div className="bg-gradient-to-r from-pink-600 to-rose-500 px-6 py-5 text-white flex items-center justify-between">
+          <div>
+            <h1 className="text-xl font-extrabold">Checkout & Payment</h1>
+            <p className="text-xs text-pink-100 mt-0.5">
+              Secured by Razorpay
             </p>
           </div>
-        ) : (
-          <div className="flex justify-center">
+          <div className="text-right">
+            <p className="text-xs uppercase tracking-wider text-pink-100">
+              Total Payable
+            </p>
+            <p className="text-2xl font-extrabold">₹{totalPrice}</p>
+          </div>
+        </div>
+
+        <form className="p-6 sm:p-8 space-y-5">
+          <div>
+            <label
+              className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5"
+              htmlFor="name"
+            >
+              Full Name
+            </label>
+            <input
+              className="border border-slate-200 text-slate-800 px-3.5 py-2.5 rounded-xl w-full text-sm sm:text-base outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100"
+              type="text"
+              id="name"
+              value={name}
+              disabled={isProcessing}
+              placeholder="Enter your full name"
+              onChange={(e) => setName(e.target.value)}
+            />
+          </div>
+
+          <div>
+            <label
+              className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5"
+              htmlFor="mobile"
+            >
+              Mobile Number
+            </label>
+            <input
+              className="border border-slate-200 text-slate-800 px-3.5 py-2.5 rounded-xl w-full text-sm sm:text-base outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100"
+              type="text"
+              id="mobile"
+              value={mobile}
+              disabled={isProcessing}
+              placeholder="+91XXXXXXXXXX"
+              onChange={(e) => {
+                const inputMobile = e.target.value;
+                setMobile(inputMobile);
+                const regex = /^(\+91[-\s]?)?[0]?(91)?[789]\d{9}$/;
+                if (regex.test(inputMobile)) {
+                  setError("");
+                } else {
+                  setError("Only Indian numbers are allowed! Ex. +91XXXXXXXXXX");
+                }
+              }}
+            />
+            {error && (
+              <p className="text-red-600 text-xs font-semibold mt-1.5">
+                {error}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label
+              className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5"
+              htmlFor="address"
+            >
+              Delivery Address
+            </label>
+            <textarea
+              rows={3}
+              className="border border-slate-200 text-slate-800 px-3.5 py-2.5 rounded-xl w-full text-sm sm:text-base outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100"
+              id="address"
+              value={address}
+              disabled={isProcessing}
+              placeholder="House/Flat No., Street, City, Pincode"
+              onChange={(e) => setAddress(e.target.value)}
+            />
+          </div>
+
+          {isProcessing ? (
+            <div className="flex flex-col items-center justify-center gap-2 py-3 rounded-xl bg-pink-50 text-pink-700">
+              <Loader />
+              <p className="text-xs sm:text-sm text-center font-semibold">
+                Opening payment window... please wait (do not click again)
+              </p>
+            </div>
+          ) : (
             <button
               type="submit"
               disabled={isProcessing}
-              className="bg-white text-black font-semibold py-2 px-6 rounded-md hover:bg-gray-100 disabled:opacity-50"
+              className="w-full py-3 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-semibold text-base shadow-md shadow-pink-200 disabled:opacity-50 transition"
               onClick={(e) => {
                 e.preventDefault();
                 displayRazorpay();
@@ -273,13 +304,9 @@ const Payment = () => {
             >
               Pay ₹{totalPrice}
             </button>
-          </div>
-        )}
-      </form>
-
-      {error && (
-        <p className="text-red-600 font-semibold text-center mt-2">{error}</p>
-      )}
+          )}
+        </form>
+      </div>
     </div>
   );
 };

@@ -10,6 +10,7 @@ import {
 } from "../../redux-toolkit/product/productSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import { FiSearch, FiX } from "react-icons/fi";
 import {
   handleProductImageError,
   resolveProductImage,
@@ -97,7 +98,7 @@ const Products = () => {
     }
   }, [isLoading, filteredData.length, categoryChoosen]);
 
-  // Assign a unique per-category index to each item so fallback images cycle through 1..4 instead of repeating #1
+  // Assign a unique per-category index so fallback images cycle through 1..4 instead of repeating #1
   const itemsWithResolvedImages = useMemo(() => {
     const categoryCounters: Record<string, number> = {};
     return filteredData.map((item) => {
@@ -117,9 +118,11 @@ const Products = () => {
       seeProduct({
         category: item.category,
         id: item.id,
+        docId: item.docId,
         imageUrl: resolvedImage,
         price: item.price,
         qty: item.qty,
+        stock: Number(item.qty ?? 0),
         title: item.title,
         description: item.description || "",
         email,
@@ -129,92 +132,171 @@ const Products = () => {
   };
 
   return (
-    <div className="px-4 md:px-16" id="categorySelected">
-      <p className="flex justify-center text-xl font-semibold text-pink-700 mt-16">
-        {categoryChoosen ? `${categoryChoosen} Products` : "Available Products"}
-      </p>
+    <section
+      className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 mt-8 scroll-mt-32"
+      id="categorySelected"
+    >
+      {/* Section Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+            {categoryChoosen ? categoryChoosen : "Products For You"}
+          </h2>
+          <p className="text-sm text-slate-500 mt-1">
+            {isLoading
+              ? "Loading catalog..."
+              : `Showing ${itemsWithResolvedImages.length} ${
+                  itemsWithResolvedImages.length === 1 ? "item" : "items"
+                }`}
+          </p>
+        </div>
 
-      {/* Search, Sort & Category Reset Controls */}
-      <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-between items-center">
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search products by name or category..."
-          className="w-full sm:w-80 px-4 py-2 border border-gray-300 rounded-lg bg-white text-textColor outline-none focus:border-pink-600"
-        />
+        {/* Search, Filter Reset & Sort */}
+        <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+          <div className="relative flex-1 sm:w-72">
+            <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search products..."
+              className="w-full pl-10 pr-9 py-2.5 border border-slate-200 rounded-xl bg-white text-sm text-slate-800 outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100 transition"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => setSearchQuery("")}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+              >
+                <FiX />
+              </button>
+            )}
+          </div>
 
-        <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
-          {categoryChoosen && (
-            <button
-              type="button"
-              onClick={() => dispatch(favouriteCategory(""))}
-              className="px-3 py-2 text-sm font-semibold rounded-lg bg-pink-100 text-pink-700 hover:bg-pink-200"
+          <div className="flex items-center gap-2">
+            {categoryChoosen && (
+              <button
+                type="button"
+                onClick={() => dispatch(favouriteCategory(""))}
+                className="px-3.5 py-2.5 text-sm font-semibold rounded-xl bg-pink-50 text-pink-700 hover:bg-pink-100 transition whitespace-nowrap"
+              >
+                Show All
+              </button>
+            )}
+            <select
+              value={sortBy}
+              onChange={(e) =>
+                setSortBy(
+                  e.target.value as "default" | "price-asc" | "price-desc"
+                )
+              }
+              className="px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white text-slate-700 text-sm font-medium outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100"
             >
-              Show All
-            </button>
-          )}
-          <select
-            value={sortBy}
-            onChange={(e) =>
-              setSortBy(
-                e.target.value as "default" | "price-asc" | "price-desc"
-              )
-            }
-            className="px-3 py-2 border border-gray-300 rounded-lg bg-white text-textColor text-sm outline-none"
-          >
-            <option value="default">Sort: Latest</option>
-            <option value="price-asc">Price: Low to High</option>
-            <option value="price-desc">Price: High to Low</option>
-          </select>
+              <option value="default">Sort: Latest</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
+          </div>
         </div>
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-16">
+        <div className="flex justify-center py-20">
           <Loader />
         </div>
-      ) : filteredData.length > 0 ? (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 items-center justify-center gap-2 mt-8 bg-gradient-to-r from-orange-200 via-pink-300 to-orange-300 pb-4 rounded-lg">
-          {itemsWithResolvedImages.map(({ item, fallbackIndex, resolvedImage }) => (
-            <div
-              className="flex flex-col items-center mt-11 mx-11 shadow-lg shadow-gray-500 rounded-lg bg-white w-52"
-              key={item.id}
-            >
-              <img
-                className="h-64 w-full md:h-52 rounded-t-lg border-b border-black object-cover"
-                src={resolvedImage}
-                onError={handleProductImageError(item.category, fallbackIndex)}
-                loading="lazy"
-                alt={item.title || "Product"}
-              />
-              <div className="flex justify-center flex-col">
-                <div className="w-52 lg:w-60 2xl:w-78 pl-6 lg:px-8 xl:ml-4 xl:pl-6 text-headingColor tracking-tight text-lg sm:text-xl font-semibold mt-2 flex max-w-full justify-center">
-                  <p className="truncate mt-2">{item.title}</p>
-                </div>
+      ) : itemsWithResolvedImages.length > 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 mt-6">
+          {itemsWithResolvedImages.map(
+            ({ item, fallbackIndex, resolvedImage }) => {
+              const availableStock = Number(item.qty ?? 0);
+              const isOutOfStock = availableStock <= 0;
 
-                <h5 className="mb-2 text-xl font-bold tracking-tight text-textColor flex justify-center">
-                  Price: ₹{" " + item.price}
-                </h5>
-                <button
+              return (
+                <div
+                  key={item.id}
                   onClick={() => handleViewProduct(item, resolvedImage)}
-                  className="flex justify-center items-center bg-pink-700 hover:bg-blue-800 rounded-lg px-1 py-2 mb-2 w-36 mx-10 lg:mx-14 text-lg tracking-tight text-white font-semibold"
+                  className="group cursor-pointer bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 overflow-hidden flex flex-col"
                 >
-                  View Product
-                </button>
-              </div>
-            </div>
-          ))}
+                  <div className="relative h-56 w-full bg-slate-100 overflow-hidden">
+                    <img
+                      className={`h-full w-full object-cover group-hover:scale-105 transition-transform duration-300 ${
+                        isOutOfStock ? "opacity-55 grayscale" : ""
+                      }`}
+                      src={resolvedImage}
+                      onError={handleProductImageError(
+                        item.category,
+                        fallbackIndex
+                      )}
+                      loading="lazy"
+                      alt={item.title || "Product"}
+                    />
+                    {item.category && (
+                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-sm text-[11px] font-semibold text-slate-700 shadow-sm">
+                        {item.category}
+                      </span>
+                    )}
+                    {isOutOfStock ? (
+                      <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-red-600 text-white text-[11px] font-bold shadow-sm">
+                        Out of Stock
+                      </span>
+                    ) : (
+                      availableStock <= 5 && (
+                        <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-amber-500 text-white text-[11px] font-bold shadow-sm">
+                          Only {availableStock} left
+                        </span>
+                      )
+                    )}
+                  </div>
+
+                  <div className="p-4 flex flex-col flex-1 justify-between">
+                    <div>
+                      <h3 className="text-slate-800 font-semibold text-base line-clamp-1">
+                        {item.title}
+                      </h3>
+                      <div className="mt-1.5 flex items-baseline justify-between">
+                        <span className="text-xl font-extrabold text-slate-900">
+                          ₹{item.price}
+                        </span>
+                        <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                          Free Delivery
+                        </span>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={isOutOfStock}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleViewProduct(item, resolvedImage);
+                      }}
+                      className={`mt-4 w-full py-2.5 rounded-xl text-sm font-semibold shadow-sm transition ${
+                        isOutOfStock
+                          ? "bg-slate-200 text-slate-500 cursor-not-allowed"
+                          : "bg-pink-600 hover:bg-pink-700 text-white"
+                      }`}
+                    >
+                      {isOutOfStock ? "Out of Stock" : "View Product"}
+                    </button>
+                  </div>
+                </div>
+              );
+            }
+          )}
         </div>
       ) : (
-        <div className="flex flex-col justify-center mt-2 font-semibold text-2xl max-w-full">
-          <div ref={containerRef} id="lottie-container" className="h-96" />
-          <p className="flex justify-center text-2xl font-semibold text-pink-700 mt-4">
+        <div className="flex flex-col items-center justify-center py-12 bg-white rounded-3xl border border-slate-100 mt-6">
+          <div ref={containerRef} id="lottie-container" className="h-72" />
+          <p className="text-xl font-bold text-slate-800 mt-2">
             No Matching Products Found
+          </p>
+          <p className="text-sm text-slate-500 mt-1">
+            Try clearing your search or selecting another category.
           </p>
         </div>
       )}
-    </div>
+    </section>
   );
 };
 

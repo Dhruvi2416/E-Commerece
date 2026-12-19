@@ -11,11 +11,10 @@ import PageNotFound from "./components/PageNotFound";
 
 const App = () => {
   return (
-    // library for adding some motions to image
-    <AnimatePresence> 
-      <div className="w-screen h-auto flex flex-col bg-primary">
+    <AnimatePresence>
+      <div className="min-h-screen w-full flex flex-col bg-slate-50">
         <Header />
-        <main className="mt-24 md:mt-40 2xl:mt-0   py-4 w-full flex justify-center">
+        <main className="flex-1 w-full py-6 sm:py-8">
           <Routes>
             <Route path="/" element={<HomeContainer />} />
             <Route path="/home" element={<HomeContainer />} />
@@ -27,6 +26,14 @@ const App = () => {
             <Route path="/*" element={<PageNotFound />} />
           </Routes>
         </main>
+        <footer className="border-t border-slate-200 bg-white py-6 px-4 mt-12">
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-slate-500">
+            <p className="font-semibold text-slate-700">
+              <span className="text-pink-600">Shopsify</span> — Smart Shopping Made Simple
+            </p>
+            <p>Free Delivery • Cash on Delivery • Secure Checkout</p>
+          </div>
+        </footer>
       </div>
     </AnimatePresence>
   );

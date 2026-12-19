@@ -1,8 +1,10 @@
 import { useSelector, useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import { RootState } from "../redux-toolkit/store";
 import { VscSmiley } from "react-icons/vsc";
 import { addedToCart } from "../redux-toolkit/product/productSlice";
 import { AiOutlineShoppingCart } from "react-icons/ai";
+import { TbTruckDelivery, TbBrandCashapp, TbArrowLeft } from "react-icons/tb";
 import {
   handleProductImageError,
   resolveProductImage,
@@ -13,7 +15,9 @@ const SingleProductDisplay = () => {
     (state: RootState) => state.product.viewProduct
   );
   const email = useSelector((state: RootState) => state.product.userEmail);
+  const cartedList = useSelector((state: RootState) => state.product.cartList);
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const resolvedImage = resolveProductImage(
     viewProduct.imageUrl,
@@ -21,14 +25,20 @@ const SingleProductDisplay = () => {
     viewProduct.id
   );
 
+  const availableStock = viewProduct.stock ?? viewProduct.qty ?? 0;
+  const isOutOfStock = availableStock <= 0;
+
   const addToCartFunc = () => {
+    if (isOutOfStock) return;
     dispatch(
       addedToCart({
         category: viewProduct.category,
         id: viewProduct.id,
+        docId: viewProduct.docId,
         imageUrl: resolvedImage,
         price: viewProduct.price,
         qty: 1,
+        stock: availableStock,
         title: viewProduct.title,
         description: viewProduct.description || "",
         email,
@@ -36,7 +46,6 @@ const SingleProductDisplay = () => {
     );
   };
 
-  const cartedList = useSelector((state: RootState) => state.product.cartList);
   const exist = cartedList.some((item) => viewProduct.id === item.id);
 
   const productDescription =
@@ -44,49 +53,124 @@ const SingleProductDisplay = () => {
     `Explore ${viewProduct.title} in our ${viewProduct.category} collection — quality-checked, affordably priced, and eligible for Free Delivery & Cash on Delivery.`;
 
   return (
-    <div className="flex h-1/3 flex-col xl:flex-row xl:mt-32 justify-center items-center mx-11 shadow-lg shadow-gray-500 rounded-lg bg-gradient-to-r from-orange-200 via-pink-300 to-orange-300 gap-2 2xl:gap-1 p-4">
-      <div className="flex w-full justify-center xl:justify-start mt-4 xl:mt-0">
-        <img
-          className="w-96 max-h-96 object-cover rounded-lg mb-4 xl:mb-0 px-2 sm:px-0 sm:shadow-lg sm:shadow-black-300"
-          src={resolvedImage}
-          onError={handleProductImageError(viewProduct.category, viewProduct.id)}
-          alt={viewProduct.title}
-        />
-      </div>
-      <div className="flex justify-center flex-col max-w-xl px-4">
-        <span className="self-center xl:self-start px-3 py-1 rounded-full bg-pink-100 text-pink-700 text-xs font-semibold mb-2">
-          {viewProduct.category}
-        </span>
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <button
+        type="button"
+        onClick={() => navigate("/home")}
+        className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-pink-600 mb-4 transition"
+      >
+        <TbArrowLeft className="text-lg" /> Back to Products
+      </button>
 
-        <div className="text-headingColor text-xl lg:text-3xl xl:text-4xl font-semibold mt-2 mb-2 flex max-w-full items-center justify-center xl:justify-start">
-          <p>{viewProduct.title}</p>
+      <div className="bg-white rounded-3xl shadow-md border border-slate-100 overflow-hidden grid grid-cols-1 lg:grid-cols-2">
+        {/* Product Image */}
+        <div className="bg-gradient-to-br from-rose-50 via-pink-50 to-orange-50 p-6 sm:p-10 flex items-center justify-center">
+          <img
+            className="w-full max-w-md max-h-[420px] object-contain rounded-2xl shadow-sm bg-white p-2"
+            src={resolvedImage}
+            onError={handleProductImageError(
+              viewProduct.category,
+              viewProduct.id
+            )}
+            alt={viewProduct.title}
+          />
         </div>
 
-        <h5 className="mb-2 text-xl lg:text-3xl xl:text-4xl font-bold tracking-tight text-textColor flex justify-center xl:justify-start">
-          Price: ₹{" " + viewProduct.price}
-        </h5>
+        {/* Product Details */}
+        <div className="p-6 sm:p-10 flex flex-col justify-between">
+          <div>
+            <span className="inline-block px-3 py-1 rounded-full bg-pink-50 text-pink-700 text-xs font-bold uppercase tracking-wide">
+              {viewProduct.category}
+            </span>
 
-        <p className="text-textColor md:text-left text-base lg:text-lg mt-4">
-          {productDescription}
-        </p>
+            <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
+              {viewProduct.title}
+            </h1>
 
-        <div className="flex justify-center xl:justify-start">
-          {exist ? (
-            <div className="mt-8 mb-4">
-              <button className="flex justify-center bg-pink-700 hover:bg-blue-800 rounded-lg px-3 py-2 mt-4 mb-4 w-56 text-lg text-white font-semibold">
-                Added Successfully
-                <VscSmiley className="text-xl ml-2 font-semibold mt-1" />
-              </button>
+            <div className="mt-4 flex flex-wrap items-baseline gap-3">
+              <span className="text-3xl sm:text-4xl font-extrabold text-slate-900">
+                ₹{viewProduct.price}
+              </span>
+              {isOutOfStock ? (
+                <span className="text-xs font-bold text-red-700 bg-red-50 px-2.5 py-1 rounded-full">
+                  Out of Stock
+                </span>
+              ) : (
+                <>
+                  <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+                    Free Delivery
+                  </span>
+                  {availableStock <= 5 && (
+                    <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">
+                      Only {availableStock} left in stock
+                    </span>
+                  )}
+                </>
+              )}
             </div>
-          ) : (
-            <button
-              onClick={addToCartFunc}
-              className="flex justify-center bg-pink-700 hover:bg-blue-800 rounded-lg px-3 py-2 mt-4 mb-4 w-40 text-lg text-white font-semibold"
-            >
-              Add to Cart
-              <AiOutlineShoppingCart className="text-xl ml-2 font-semibold mt-1" />
-            </button>
-          )}
+            <p className="text-xs text-slate-400 mt-1">
+              Inclusive of all taxes
+            </p>
+
+            <div className="mt-6 pt-6 border-t border-slate-100">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                Product Details
+              </h2>
+              <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                {productDescription}
+              </p>
+            </div>
+
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              <div className="flex items-center gap-2 p-3 rounded-xl bg-slate-50 text-xs font-semibold text-slate-700">
+                <TbTruckDelivery className="text-lg text-pink-600 shrink-0" />
+                Free Doorstep Delivery
+              </div>
+              <div className="flex items-center gap-2 p-3 rounded-xl bg-slate-50 text-xs font-semibold text-slate-700">
+                <TbBrandCashapp className="text-lg text-pink-600 shrink-0" />
+                Cash on Delivery Available
+              </div>
+            </div>
+          </div>
+
+          {/* CTA Buttons */}
+          <div className="mt-8 flex flex-wrap gap-3">
+            {isOutOfStock ? (
+              <button
+                type="button"
+                disabled
+                className="w-full inline-flex items-center justify-center gap-2 bg-slate-200 text-slate-500 rounded-xl px-6 py-3.5 text-base font-semibold cursor-not-allowed"
+              >
+                Currently Out of Stock
+              </button>
+            ) : exist ? (
+              <>
+                <button
+                  type="button"
+                  className="flex-1 inline-flex items-center justify-center gap-2 bg-emerald-600 text-white rounded-xl px-5 py-3 text-base font-semibold shadow-sm cursor-default"
+                >
+                  Added Successfully
+                  <VscSmiley className="text-xl" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate("/cart")}
+                  className="px-5 py-3 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-base font-semibold shadow-sm transition"
+                >
+                  Go to Cart
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={addToCartFunc}
+                className="w-full inline-flex items-center justify-center gap-2 bg-pink-600 hover:bg-pink-700 text-white rounded-xl px-6 py-3.5 text-base font-semibold shadow-md shadow-pink-200 transition"
+              >
+                <AiOutlineShoppingCart className="text-xl" />
+                Add to Cart
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
